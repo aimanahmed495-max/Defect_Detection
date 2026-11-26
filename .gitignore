@@ -7,3 +7,4 @@ runs/
 data/
 results/overlays/
 results/tile_qa/
+.venv/
