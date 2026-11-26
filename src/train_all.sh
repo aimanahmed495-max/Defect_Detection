@@ -25,4 +25,6 @@ for fold in 0 1 2; do run yolo11s kfold3_fold$fold yolo11s_fold$fold; done
 for fab in 01 02 03; do run yolo11n lofo_fabric$fab yolo11n_lofo$fab; done
 # 3) fixed holdout (nano only)
 run yolo11n holdout yolo11n_holdout
+# 4) does a bigger model help? medium YOLO on two folds (last, so it can be skipped if short on time)
+for fold in 0 1; do run yolo11m kfold3_fold$fold yolo11m_fold$fold; done
 echo "=== ALL DONE ($(date +%H:%M))"
