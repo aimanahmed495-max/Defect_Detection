@@ -6,3 +6,4 @@ runs/
 *.pt
 data/
 results/overlays/
+results/tile_qa/
