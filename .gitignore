@@ -8,3 +8,4 @@ data/
 results/overlays/
 results/tile_qa/
 .venv/
+!weights/best.pt
