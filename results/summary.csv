@@ -1,0 +1,5 @@
+model,run,split,all_P,all_R,all_mAP50,broken_end_P,broken_end_R,broken_end_mAP50,broken_pick_P,broken_pick_R,broken_pick_mAP50,cut_selvage_P,cut_selvage_R,cut_selvage_mAP50,fuzzy_ball_P,fuzzy_ball_R,fuzzy_ball_mAP50,infer_ms,nep_P,nep_R,nep_mAP50,size_MB
+yolo11n,yolo11n_fold0,fold0,0.621,0.152,0.162,1,0,0,0,0,0.000511,1,0,0.00802,0.597,0.684,0.673,1.8,0.509,0.0769,0.128,5.5
+yolo11n,yolo11n_fold1,fold1,0.702,0.205,0.216,1,0,0.058,0.171,0.138,0.133,1,0,0.0412,0.531,0.667,0.599,1.8,0.808,0.222,0.249,5.5
+yolo11n,yolo11n_fold2,fold2,0.256,0.354,0.234,0.127,0.333,0.0963,0.143,0.242,0.0934,0,0,0.00333,0.782,0.944,0.906,1.9,0.228,0.25,0.0736,5.5
+yolo11s,yolo11s_fold0,fold0,0.493,0.0945,0.083,1,0,0,0,0,0.00089,1,0,0,0.467,0.472,0.412,4.1,0,0,0.00228,19.2
