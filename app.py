@@ -3,6 +3,7 @@ Run locally:  python app.py      (needs weights/best.pt)      Hosted: Hugging Fa
 """
 import os, time
 import cv2, gradio as gr
+import spaces
 from ultralytics import YOLO
 from predict import detect, draw, zoom_crops
 
@@ -10,6 +11,7 @@ WEIGHTS = os.environ.get("WEIGHTS", "weights/best.pt")
 model = YOLO(WEIGHTS)
 
 
+@spaces.GPU
 def run(image, conf):
     if image is None: return None, [], [], "Upload an image first."
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR) if image.ndim == 3 else image
