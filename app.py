@@ -27,7 +27,6 @@ demo = gr.Interface(
     outputs=[gr.Image(label="Predictions (full strip)"), gr.Gallery(label="Zoomed detections", columns=4, height=260), gr.Dataframe(headers=["class", "confidence", "x0", "y0", "x1", "y1"], label="Detections"), gr.Textbox(label="Timing")],
     title="Fabric defect detector (YOLO11n on AITEX)",
     description="Detects fuzzy ball, nep, broken pick, cut selvage and broken end. Image is tiled into 256x256 pieces; boxes are stitched back together.",
-    allow_flagging="never",
 )
 if __name__ == "__main__":
     demo.launch(show_api=False)
