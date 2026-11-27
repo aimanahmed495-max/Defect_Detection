@@ -29,4 +29,4 @@ demo = gr.Interface(
     description="Detects fuzzy ball, nep, broken pick, cut selvage and broken end. Image is tiled into 256x256 pieces; boxes are stitched back together.",
 )
 if __name__ == "__main__":
-    demo.launch(show_api=False)
+    demo.launch()
