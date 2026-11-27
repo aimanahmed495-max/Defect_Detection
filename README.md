@@ -110,7 +110,7 @@ python predict.py path/to/image.png --weights weights/best.pt --conf 0.4
 python app.py
 # -> http://localhost:7860
 ```
-The same app is hosted as a public Hugging Face Space (no install needed): _link to be added_.
+The same app is hosted as a public Hugging Face Space (no install needed): https://huggingface.co/spaces/AimanAhmed495/DefectDetection.
 
 ## Layout
 `src/` scripts, `splits/` saved image lists, `results/` metrics, `slides/` presentation, `runs/` training output (not committed).
