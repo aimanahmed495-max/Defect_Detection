@@ -16,7 +16,68 @@ License CC BY-NC-ND 4.0. The dataset is not included in this repo; download it f
 - **Labels:** boxes from mask connected components; partial boxes at tile edges are kept if >= 40% visible.
 
 ## Results
-_To be filled in from `runs/` after training: per-class precision / recall / mAP50, confusion matrices, inference time, model size._
+
+Final model: **YOLO11n**, trained on the oversampled + vertical-flip augmented dataset (`yolo11n_aug`), averaged across
+3-fold cross-validation. Nano outperformed small and medium at every augmentation setting tested on this dataset size,
+so it was the final pick (5.5 MB, ~1.8 ms/tile on CPU).
+
+| Class | Precision | Recall | mAP50 |
+|---|---|---|---|
+| fuzzy_ball | 0.74 | 0.66 | 0.72 |
+| cut_selvage | 0.88 | 0.39 | 0.40 |
+| broken_pick | 0.94 | 0.15 | 0.24 |
+| nep | 0.47 | 0.16 | 0.20 |
+| broken_end | 0.01 | 0.11 | 0.02 |
+| **All (mean)** | **0.61** | **0.29** | **0.31** |
+
+A 2-seed stability check on this same config (re-running with 2 additional random seeds) gave mAP50 of 0.314 / 0.309 / 0.289
+(spread 0.025), confirming the ~0.30 mean is a real, reproducible result and not a lucky split — this is the number we
+report, not the single best fold (0.429, used for the live demo checkpoint).
+
+**Why nano, not small/medium:** across every augmentation variant tried, YOLO11n matched or beat YOLO11s and YOLO11m on
+this dataset (only ~245 strips total). More parameters didn't help with this little data, and nano is ~7x faster and
+smaller for deployment.
+
+**Augmentation ablation:** crop-only, oversample-only, flip-only, and oversample+flip were each tested. Oversampling rare
+classes drove almost all of the gain (flip alone performed *worse* than baseline, 0.137 vs. 0.204) — the combined
+"oversample+flip" name slightly overstates flip's contribution, which is noted here for honesty rather than claiming a
+clean combined effect.
+
+See full per-run numbers in `results/summary.csv`.
+
+**Classical baseline (for context):** a simple pixel-intensity anomaly detector (flagging pixels above a quantile
+threshold learned from defect-free images only, no training labels used) was also run as a non-learned reference point.
+Best result across all folds and thresholds tried: precision 0.12, recall 0.24, F1 0.16 (fold 2, q=0.999), with 100+
+false positives per fold at every threshold, and it essentially never detects broken_end or nep (0% recall in almost
+every fold/threshold combination). Full numbers in `results/anomaly_baseline.csv`. This isn't a fair apples-to-apples
+comparison to YOLO's mAP50 (different metric, no class-specific tuning for the baseline), but it illustrates why a
+learned, class-aware detector is worth the extra complexity over a purely statistical approach here.
+
+### Error analysis
+
+Three representative, non-cherry-picked failure modes from the test set (fold 2, same fold as the deployed checkpoint):
+
+1. **Classification confusion, correct localization** — `archive/Defect_images/0022_019_02.png` has a true fuzzy_ball
+   defect. The model finds it at the exact right location but labels it "nep" (0.58 confidence). Localization works;
+   class identity between visually similar small-point defects does not always.
+
+2. **Precision collapse on broken_end** — `archive/Defect_images/0002_002_00.png` has one true broken_end defect at
+   x≈3942-3997. The model does detect it there (0.58 confidence, right location) — but also fires 74 more "broken_end"
+   boxes scattered across almost the entire image width, all at similar confidence (0.25-0.70). The true detection is
+   statistically indistinguishable from the noise by confidence alone. This matches the class's measured precision
+   (0.01): broken_end has apparently learned a generic "vertical line" texture cue rather than the specific defect,
+   and needs more training examples or a class-specific confidence calibration before it's usable standalone.
+
+3. **Fragmented detection of a long defect** — `archive/Defect_images/0075_010_03.png` has one true broken_pick defect
+   spanning almost the entire 4096px image width as a single continuous region. The model detects 5 disconnected
+   low-confidence fragments (0.26-0.34) with gaps between them instead of one continuous box. Each 256px tile only
+   sees a thin sliver of the defect, so per-tile confidence stays weak, and the current tile-merge logic doesn't
+   bridge the gaps between distant fragments. A defect-aware merge step (or feeding wider context per tile) would
+   likely help.
+
+**Caveat:** the test set is tiny (single digits to low tens of boxes per class per fold), so individual percentages
+above are noisy; the consistent pattern across all 3 folds (fuzzy_ball and cut_selvage reliable, nep/broken_pick/
+broken_end weak and unstable) is the trustworthy signal, not any single fold's exact number.
 
 ## Reproduce
 ```bash
@@ -33,10 +94,23 @@ python3 src/anomaly_baseline.py                   # classical baseline
 ```
 
 ## Run inference locally
+
+Two options, both using the full-strip tiling + stitching pipeline (`predict.py`):
+
+**CLI** — tiles the image, runs YOLO on each tile, stitches boxes back to full-image coordinates, draws them, and
+saves zoomed-in crops of each detection:
 ```bash
-yolo detect predict model=runs/yolo11n_fold0/weights/best.pt source=<tiles or images> imgsz=640 conf=0.25 save=True
+pip install -r requirements.txt
+python predict.py path/to/image.png --weights weights/best.pt --conf 0.4
+# -> predictions/<name>_pred.png, _pred.json, and a _crop{i}.png per detection
 ```
-_(Full-strip inference script that tiles, predicts and stitches boxes back: TODO.)_
+
+**Web demo (Gradio)** — upload an image, adjust the confidence slider, see predictions + zoomed crops in the browser:
+```bash
+python app.py
+# -> http://localhost:7860
+```
+The same app is hosted as a public Hugging Face Space (no install needed): _link to be added_.
 
 ## Layout
 `src/` scripts, `splits/` saved image lists, `results/` metrics, `slides/` presentation, `runs/` training output (not committed).

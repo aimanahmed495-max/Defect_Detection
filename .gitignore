@@ -9,3 +9,8 @@ results/overlays/
 results/tile_qa/
 .venv/
 !weights/best.pt
+predictions/
+*.bak
+*.bak2
+*.bak3
+_to_delete/

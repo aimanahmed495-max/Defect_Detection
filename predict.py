@@ -71,6 +71,27 @@ def draw(img, dets):
     return out
 
 
+def zoom_crops(img, dets, pad=60, out_size=240):
+    """Return a list of (caption, RGB-uint8 image) zoomed crops, one per detection, for easy viewing."""
+    bgr = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR) if img.ndim == 2 else img
+    H, W = bgr.shape[:2]
+    crops = []
+    for d in dets:
+        x0, y0, x1, y1 = d["box"]
+        cx0, cy0 = max(0, x0 - pad), max(0, y0 - pad)
+        cx1, cy1 = min(W, x1 + pad), min(H, y1 + pad)
+        crop = bgr[cy0:cy1, cx0:cx1].copy()
+        if crop.size == 0:
+            continue
+        bx0, by0, bx1, by1 = x0 - cx0, y0 - cy0, x1 - cx0, y1 - cy0
+        cv2.rectangle(crop, (bx0, by0), (bx1, by1), (0, 0, 255), 1)
+        scale = max(1, out_size // max(crop.shape[:2]))
+        crop = cv2.resize(crop, (crop.shape[1] * scale, crop.shape[0] * scale), interpolation=cv2.INTER_NEAREST)
+        crop_rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+        crops.append((f"{d['cls']} {d['conf']:.2f} @ ({x0},{y0})", crop_rgb))
+    return crops
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("source"); ap.add_argument("--weights", default="weights/best.pt")
     ap.add_argument("--conf", type=float, default=0.25); ap.add_argument("--out", default="predictions"); a = ap.parse_args()
@@ -84,7 +105,9 @@ def main():
         base = os.path.splitext(os.path.basename(f))[0]
         cv2.imwrite(os.path.join(a.out, base + "_pred.png"), draw(img, dets))
         json.dump(dets, open(os.path.join(a.out, base + "_pred.json"), "w"), indent=1)
-        print(f"{os.path.basename(f)}: {len(dets)} detections, {ms:.0f} ms  -> {a.out}/{base}_pred.png")
+        for i, (caption, crop) in enumerate(zoom_crops(img, dets)):
+            cv2.imwrite(os.path.join(a.out, f"{base}_crop{i}.png"), cv2.cvtColor(crop, cv2.COLOR_RGB2BGR))
+        print(f"{os.path.basename(f)}: {len(dets)} detections, {ms:.0f} ms  -> {a.out}/{base}_pred.png (+ {len(dets)} zoom crops)")
 
 
 if __name__ == "__main__":
