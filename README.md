@@ -19,7 +19,7 @@ License CC BY-NC-ND 4.0. The dataset is not included in this repo; download it f
 
 Final model: **YOLO11n**, trained on the oversampled + vertical-flip augmented dataset (`yolo11n_aug`), averaged across
 3-fold cross-validation. Nano outperformed small and medium at every augmentation setting tested on this dataset size,
-so it was the final pick (5.5 MB, ~1.8 ms/tile on CPU).
+so it was the final pick (5.5 MB, ~1.8 ms/tile on Apple Silicon GPU via MPS — not separately benchmarked on CPU).
 
 | Class | Precision | Recall | mAP50 |
 |---|---|---|---|
