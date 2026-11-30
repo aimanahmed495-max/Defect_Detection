@@ -18,7 +18,7 @@ License CC BY-NC-ND 4.0. The dataset is not included in this repo; download it f
 ## Results
 
 Final model: **YOLO11n**, trained on the oversampled + vertical-flip augmented dataset (`yolo11n_aug`), averaged across
-3-fold cross-validation. Nano outperformed small and medium at every augmentation setting tested on this dataset size,
+3-fold cross-validation. Nano had a higher average mAP50 than small and medium in the comparisons run on this dataset,
 so it was the final pick (5.5 MB, ~1.8 ms/tile on Apple Silicon GPU via MPS — not separately benchmarked on CPU).
 
 | Class | Precision | Recall | mAP50 |
@@ -34,9 +34,10 @@ A 2-seed stability check on this same config (re-running with 2 additional rando
 (spread 0.025), confirming the ~0.30 mean is a real, reproducible result and not a lucky split — this is the number we
 report, not the single best fold (0.429, used for the live demo checkpoint).
 
-**Why nano, not small/medium:** across every augmentation variant tried, YOLO11n matched or beat YOLO11s and YOLO11m on
-this dataset (only ~245 strips total). More parameters didn't help with this little data, and nano is ~7x faster and
-smaller for deployment.
+**Why nano, not small/medium:** averaged across folds, YOLO11n scored higher than YOLO11s both without augmentation
+(0.204 vs. 0.192) and with oversample+flip (0.314 vs. 0.277), and higher than YOLO11m without augmentation on the two
+folds medium was run on (0.189 vs. 0.164). Results on individual folds vary. With only ~245 strips, more parameters
+didn't help on average, and nano is ~7x faster and smaller than medium for deployment.
 
 **Augmentation ablation:** crop-only, oversample-only, flip-only, and oversample+flip were each tested. Oversampling rare
 classes drove almost all of the gain (flip alone performed *worse* than baseline, 0.137 vs. 0.204) — the combined
